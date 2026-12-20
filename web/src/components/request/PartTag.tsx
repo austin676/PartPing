@@ -54,7 +54,7 @@ export function PartTag({
       onMouseEnter={onSelect}
     >
       <span className="tag-hole" aria-hidden="true" />
-      <div className="flex items-start gap-3 pl-7">
+      <div className="flex items-start gap-3 pl-5">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="mono text-[12px] text-ink-2">#{o.rank}</span>
@@ -80,7 +80,7 @@ export function PartTag({
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 mt-3 pl-7 text-[13px]">
+      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 mt-3 pl-5 text-[13px]">
         <div>
           <dt className="label">P(in time)</dt>
           <dd className={`mono font-bold text-[16px] ${lowP ? "" : ""}`}>
@@ -124,9 +124,9 @@ export function PartTag({
           </dd>
         </div>
       </dl>
-      {o.alsoHas.length ? <p className="pl-7 mt-2 text-[12px] text-ink-2">Also on this shelf: {o.alsoHas.join(", ")}</p> : null}
+      {o.alsoHas.length ? <p className="pl-5 mt-2 text-[12px] text-ink-2">Also on this shelf: {o.alsoHas.join(", ")}</p> : null}
 
-      <div className="flex flex-wrap items-center gap-2 mt-3 pl-7">
+      <div className="flex flex-wrap items-center gap-2 mt-3 pl-5">
         {ping ? <PingChip ping={ping} /> : null}
         <span className="flex-1" />
         <label className="inline-flex items-center gap-1.5 text-[13px] cursor-pointer min-h-[32px]">

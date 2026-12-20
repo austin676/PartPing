@@ -232,6 +232,7 @@ select.field {
 /* manila stock tag */
 .tag {
   position: relative;
+  padding: 16px 16px 14px 16px;
   background: var(--color-manila);
   border: 1px solid var(--color-ink);
   border-radius: 2px;

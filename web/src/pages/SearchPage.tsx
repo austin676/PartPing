@@ -325,7 +325,7 @@ export default function SearchPage() {
           </section>
         </section>
 
-        <aside className="grid gap-6 xl:sticky xl:top-[72px]" aria-label="Outreach">
+        <aside className="grid gap-6 min-w-0" aria-label="Outreach">
           <section aria-labelledby="outreach-h" className="border border-ink bg-paper">
             <div className="px-4 py-3 border-b border-ink flex items-center justify-between gap-2">
               <h2 id="outreach-h" className="font-bold text-[16px]">
@@ -371,7 +371,7 @@ export default function SearchPage() {
                   <p className="label">Choose pickup</p>
                   <div className="grid gap-2">
                     {(confirmedOpt?.reach.modes ?? []).map((m) => (
-                      <button key={m.mode} className={`btn justify-between !h-auto py-2 text-left ${m.mode === confirmedOpt?.mode ? "btn-primary" : ""}`} disabled={!m.available || busy === "pickup"} onClick={() => pickup(m.mode)}>
+                      <button key={m.mode} className={`btn justify-between !h-auto !whitespace-normal w-full py-2 text-left ${m.mode === confirmedOpt?.mode ? "btn-primary" : ""}`} disabled={!m.available || busy === "pickup"} onClick={() => pickup(m.mode)}>
                         <span>
                           <span className="font-semibold block">{modeLabel(m.mode)}</span>
                           <span className="text-[12px] font-normal">{m.available ? m.detail : m.reason}</span>
