@@ -107,7 +107,7 @@ export default function RequestPage() {
         <span className="text-[14px] text-ink-2 max-w-[44ch]">PartPing searches nearby factory stores, dealers and repair shops and ranks them by expected time to restart.</span>
       </PageHeader>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <form onSubmit={submit} noValidate aria-label="Report a line down" className="grid gap-6">
+        <form onSubmit={submit} noValidate aria-label="Report a line down" className="grid gap-6 content-start">
           {error && !error.fields.length ? (
             <div role="alert" className="border border-ink px-4 py-3 bg-paper">
               <strong>{error.unreachable ? "Server not reachable." : "Could not send."}</strong> {error.message}

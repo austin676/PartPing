@@ -255,11 +255,24 @@ export class Service {
     });
   }
 
+  /** Ranked options are reused for 30 sim-seconds unless stock, outreach answers, status or mode change. */
+  private rankCache = new Map<string, { key: string; value: ReturnType<Service["rank"]> }>();
+  private rankedFor(r: PartRequest, now: number) {
+    const answers = (r.outreach?.pings ?? []).map((p) => p.status[0]).join("");
+    const key = [Math.floor(now / 30000), this.stockRev, this.store.outcomes.length, r.rankMode, r.status, answers].join("|");
+    const hit = this.rankCache.get(r.id);
+    if (hit && hit.key === key) return hit.value;
+    const value = this.rank(r, now);
+    if (this.rankCache.size > 200) this.rankCache.clear();
+    this.rankCache.set(r.id, { key, value });
+    return value;
+  }
+
   view(id: string): RequestView {
     const r = this.request(id);
     // frozen after restart: score as of the restart moment
     const now = r.restartedAt ?? this.now();
-    const ranked = this.rank(r, now);
+    const ranked = this.rankedFor(r, now);
     const factory = this.holder(r.factoryId);
     const fallback = buildFallback({ partId: r.partId!, factory, holders: [...this.store.holders.values()], options: ranked.options, now });
     const holders: Record<string, HolderSummary> = {};
