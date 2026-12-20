@@ -108,15 +108,47 @@ export function useReducedMotion(): boolean {
 }
 
 let webglOk: boolean | null = null;
+let softwareGl = false;
 export function hasWebGL(): boolean {
   if (webglOk !== null) return webglOk;
   try {
     const c = document.createElement("canvas");
-    webglOk = Boolean(c.getContext("webgl2") || c.getContext("webgl"));
+    const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+    webglOk = Boolean(gl);
+    if (gl) {
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      const renderer = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      softwareGl = /swiftshader|llvmpipe|software|basic render/i.test(renderer);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    }
   } catch {
     webglOk = false;
   }
   return webglOk;
+}
+
+/** WebGL that runs on the CPU (no GPU): works, but too slow to be the default for the 3D views. */
+export function isSoftwareGL(): boolean {
+  hasWebGL();
+  return softwareGl;
+}
+
+const MAP_PREF = "partping-map";
+/** The user's 3D/2D choice, if they made one. */
+export function mapPreference(): "3d" | "2d" | null {
+  try {
+    const v = localStorage.getItem(MAP_PREF);
+    return v === "3d" || v === "2d" ? v : null;
+  } catch {
+    return null;
+  }
+}
+export function setMapPreference(v: "3d" | "2d") {
+  try {
+    localStorage.setItem(MAP_PREF, v);
+  } catch {
+    /* private mode */
+  }
 }
 
 export function useDocumentTitle(title: string) {

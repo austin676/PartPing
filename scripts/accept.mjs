@@ -83,8 +83,10 @@ const PREFS = (state) => JSON.stringify({ state: { openingEnabled: false, factor
 const consoleErrors = [];
 /** Write prefs into the page's own storage (the page must be on the app origin). */
 async function setPrefs(page, prefs) {
-  if (!page.url().startsWith(BASE)) await page.goto(BASE + "/how-it-works", { waitUntil: "domcontentloaded" });
-  await page.evaluate((p) => localStorage.setItem("partping-prefs", p), PREFS(prefs));
+  // switch holder the way a user does: the picker on the inbox page
+  await page.goto(BASE + "/holder", { waitUntil: "networkidle" });
+  await page.getByLabel("You are answering as").selectOption(prefs.holderId);
+  await page.waitForTimeout(300);
 }
 const outside = [];
 async function newPage(browser, prefs, label) {
@@ -161,7 +163,6 @@ await check("Changing the ranking preference reorders the options", async () => 
 const { page: hold } = await newPage(browser, { role: "holder", holderId: "d-wanadongri" }, "holder");
 await check("Two contexts: holder sees the ping within 2 s, taps Have it, requester sees the confirmation within 2 s", async () => {
   await setPrefs(hold, { role: "holder", holderId: topHolder });
-  await hold.goto(`${BASE}/holder`, { waitUntil: "networkidle" });
   await hold.waitForTimeout(600); // SSE presence registered
   const health = await api("/api/network");
   assert(health.live.includes(topHolder), `holder ${topHolder} not live (live: ${health.live.join(",")})`);
@@ -198,7 +199,7 @@ await check('A declined wave pings the next wave; "YES 2 450" parses to qty 2 at
   const open = r2.request.outreach.pings.find((p) => ["sent", "seen"].includes(p.status));
   if (open) {
     await setPrefs(hold, { role: "holder", holderId: open.holderId });
-    await hold.goto(`${BASE}/holder`, { waitUntil: "networkidle" });
+    await hold.locator(`[data-ping="${open.id}"]`).waitFor();
     const box = hold.locator(`[data-ping="${open.id}"] input.field.mono`).first();
     await box.fill("YES 2 450");
     await hold.locator(`[data-ping="${open.id}"]`).getByText("Rs 450").waitFor({ timeout: 2000 });
@@ -307,6 +308,8 @@ await check("The How it works pulse shows real outputs", async () => {
 await check("Every page renders without console errors or outside requests", async () => {
   // earlier checks cause expected failures (a deliberate wrong gate code, the server restart): start clean
   consoleErrors.length = 0;
+  // sweep with the 3D map forced on, so both map renderers are exercised (default here is 2D: software WebGL)
+  await req.evaluate(() => localStorage.setItem("partping-map", "3d"));
   for (const path of ["/request", `/request/${requestId}`, `/track/${requestId}`, "/holder", "/stock", "/network", "/insights", "/grow", "/how-it-works", "/nope"]) {
     await req.goto(BASE + path, { waitUntil: "networkidle" });
     await req.waitForTimeout(700);

@@ -4,7 +4,7 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "../lib/store.ts";
-import { hasWebGL, useMediaQuery, useReducedMotion } from "../lib/hooks.ts";
+import { hasWebGL, isSoftwareGL, mapPreference, useMediaQuery, useReducedMotion } from "../lib/hooks.ts";
 
 const Scene3D = lazy(() => import("./opening/OpeningScene3D.tsx"));
 const DURATION = 7200;
@@ -134,7 +134,7 @@ export function Opening() {
           exit={{ opacity: 0, transition: { duration: 0.5 } }}
         >
           <div className="absolute inset-0">
-            {wide && hasWebGL() ? (
+            {wide && hasWebGL() && (!isSoftwareGL() || mapPreference() === "3d") ? (
               <Boundary fallback={flat}>
                 <Suspense fallback={flat}>
                   <Scene3D t0={t0.current} />

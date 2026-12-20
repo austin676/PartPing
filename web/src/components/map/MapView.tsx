@@ -1,7 +1,7 @@
 // Chooses the 3D map (lazy) on wide screens with WebGL, the 2D SVG map otherwise. A failing WebGL context
 // falls back to 2D through an error boundary. The user can switch.
 import { Component, Suspense, lazy, useState, type ReactNode } from "react";
-import { hasWebGL, useMediaQuery } from "../../lib/hooks.ts";
+import { hasWebGL, isSoftwareGL, mapPreference, setMapPreference, useMediaQuery } from "../../lib/hooks.ts";
 import { Map2D } from "./Map2D.tsx";
 import type { MapProps } from "./types.ts";
 
@@ -22,7 +22,7 @@ class GLBoundary extends Component<{ fallback: ReactNode; children: ReactNode; o
 
 export function MapView(props: MapProps & { prefer?: "auto" | "2d" }) {
   const wide = useMediaQuery("(min-width: 900px)");
-  const [mode, setMode] = useState<"3d" | "2d" | null>(null);
+  const [mode, setMode] = useState<"3d" | "2d" | null>(() => mapPreference() ?? (isSoftwareGL() ? "2d" : null));
   const [glFailed, setGlFailed] = useState(false);
   const can3d = wide && !glFailed && hasWebGL();
   const effective = !can3d ? "2d" : mode ?? (props.prefer === "2d" ? "2d" : "3d");
@@ -40,7 +40,11 @@ export function MapView(props: MapProps & { prefer?: "auto" | "2d" }) {
       )}
       <div className="absolute right-2 top-2 flex gap-1">
         {can3d ? (
-          <button className="btn btn-sm bg-paper" onClick={() => setMode(effective === "3d" ? "2d" : "3d")} aria-label={`Switch to ${effective === "3d" ? "2D" : "3D"} map`}>
+          <button className="btn btn-sm bg-paper" onClick={() => {
+              const next = effective === "3d" ? "2d" : "3d";
+              setMapPreference(next);
+              setMode(next);
+            }} aria-label={`Switch to ${effective === "3d" ? "2D" : "3D"} map`}>
             {effective === "3d" ? "2D" : "3D"}
           </button>
         ) : null}

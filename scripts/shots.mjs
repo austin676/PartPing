@@ -56,6 +56,7 @@ for (const w of widths) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, reducedMotion: "reduce" });
   await ctx.addInitScript(() => {
     localStorage.setItem("partping-prefs", JSON.stringify({ state: { openingEnabled: false, role: "requester", holderId: "d-wanadongri", factoryId: "f-vainganga" }, version: 0 }));
+    localStorage.setItem("partping-map", "3d"); // show the 3D map even on software WebGL
   });
   for (const [name, path] of pages) {
     const page = await ctx.newPage();
