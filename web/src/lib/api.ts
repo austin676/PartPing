@@ -22,10 +22,14 @@ export class ApiFailure extends Error {
   }
 }
 
+/** API origin. Empty in dev and when the server also serves the web app; set VITE_API_BASE at build time
+ *  (for example https://partping-api.up.railway.app) when the web app is hosted separately. */
+export const API_BASE = String(import.meta.env["VITE_API_BASE"] ?? "").replace(/\/$/, "");
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, {
+    res = await fetch(API_BASE + path, {
       method,
       headers: body === undefined ? undefined : { "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),

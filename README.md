@@ -95,4 +95,6 @@ docs/shots/  screenshots (final/ at 1440, 820 and 390 px)
 
 What is not modelled: real geography beyond approximate points, real stock, real messaging, payments (shown only as a later phase), and real courier booking.
 
+Deploying: [docs/DEPLOY.md](docs/DEPLOY.md) (Vercel for the web app, Railway for the API). Recording a demo: [docs/DEMO_VIDEO_SCRIPT.md](docs/DEMO_VIDEO_SCRIPT.md).
+
 See [DECISIONS.md](DECISIONS.md) for the choices made along the way and [PLAN.md](PLAN.md) for the milestones.

@@ -2,6 +2,7 @@
 // { error, fields[] } so the web app can show them inline next to the right field.
 import { Hono, type Context } from "hono";
 import { streamSSE } from "hono/streaming";
+import { cors } from "hono/cors";
 import type { z } from "zod";
 import {
   ClockBodySchema,
@@ -42,6 +43,10 @@ async function body<T extends z.ZodTypeAny>(c: Context, schema: T): Promise<z.in
 
 export function createApp(service: Service, sim: Sim | null) {
   const app = new Hono();
+
+  // Only when the web app is hosted on another origin (for example Vercel): CORS_ORIGIN=https://partping.vercel.app
+  const origins = (process.env["CORS_ORIGIN"] ?? "").split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
+  if (origins.length) app.use("/api/*", cors({ origin: origins, allowMethods: ["GET", "POST", "PATCH", "OPTIONS"], allowHeaders: ["content-type"] }));
 
   app.onError((err, c) => {
     if (err instanceof HttpError) return c.json({ error: err.message, fields: err.fields }, err.status as 400);

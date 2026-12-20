@@ -2,6 +2,7 @@
 // (the simulation then never answers on their behalf).
 import type { ServerEvent } from "@partping/shared";
 import { useApp } from "./store.ts";
+import { API_BASE } from "./api.ts";
 
 type Listener = (e: ServerEvent) => void;
 const listeners = new Set<Listener>();
@@ -21,7 +22,7 @@ export function connectEvents(holderId: string | null) {
   if (retry) clearTimeout(retry);
   currentKey = key;
   const url = holderId ? `/api/events?holder=${encodeURIComponent(holderId)}` : "/api/events";
-  const es = new EventSource(url);
+  const es = new EventSource(API_BASE + url);
   source = es;
   es.onopen = () => useApp.getState().setConnected(true);
   es.onmessage = (msg) => {
