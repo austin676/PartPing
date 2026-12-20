@@ -1,0 +1,30 @@
+{
+  "name": "partping",
+  "private": true,
+  "version": "1.0.0",
+  "description": "PartPing: find a stopped line's missing part nearby, fast.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "shared",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "npm run start -w server",
+    "build": "npm run build -w shared && npm run build -w server && npm run build -w web",
+    "test": "npm run test -w shared && npm run test -w server && npm run test -w web",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w web",
+    "reset": "npm run reset -w server",
+    "shots": "node scripts/shots.mjs",
+    "accept": "node scripts/accept.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "typescript": "~5.9.3",
+    "@types/node": "^24.0.0"
+  }
+}
