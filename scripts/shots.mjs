@@ -38,10 +38,21 @@ async function demoRequest() {
 }
 
 const id = opt("id", null) ?? (await demoRequest());
+
+// a second request taken all the way to dispatch, for the track page
+async function dispatchedRequest() {
+  const rid = await demoRequest();
+  const v = await json(`/api/requests/${rid}/outreach`, {});
+  const p = v.request.outreach.pings[0];
+  await json(`/api/pings/${p.id}/reply`, { answer: "yes", qty: 1, price: 180 });
+  await json(`/api/requests/${rid}/pickup`, { mode: "runner" });
+  return rid;
+}
+const trackId = opt("track", null) ?? (await dispatchedRequest());
 const pages = [
   ["request", "/request"],
   ["search", `/request/${id}`],
-  ["track", `/track/${id}`],
+  ["track", `/track/${trackId}`],
   ["holder", "/holder"],
   ["stock", "/stock"],
   ["network", "/network"],

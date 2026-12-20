@@ -324,3 +324,11 @@ html.lenis body {
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
+
+/* A plain single-column grid must never grow wider than its container because of a wide table or chart
+   inside it. Base layer, so explicit grid-cols-* utilities still win. */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
