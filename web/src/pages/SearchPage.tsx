@@ -18,7 +18,7 @@ import {
 } from "@partping/shared";
 import { api, ApiFailure } from "../lib/api.ts";
 import { useDocumentTitle, useReducedMotion, useResource, useSimNow } from "../lib/hooks.ts";
-import { useApp } from "../lib/store.ts";
+import { NO_HOLDERS, useApp } from "../lib/store.ts";
 import { kindLabel, modeLabel, pct, rankLabel, statusLabel } from "../lib/format.ts";
 import { Empty, ErrorState, Loading, SectionTitle, Segmented } from "../components/ui.tsx";
 import { MapView } from "../components/map/MapView.tsx";
@@ -100,7 +100,7 @@ const reachMinutes = (o: SearchOption) => o.reach.modes.find((m) => m.mode === o
 export default function SearchPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const holders = useApp((s) => s.meta?.holders ?? []);
+  const holders = useApp((s) => s.meta?.holders ?? NO_HOLDERS);
   const res = useResource(
     () => api.get<RequestView>(`/api/requests/${id}`),
     [id],

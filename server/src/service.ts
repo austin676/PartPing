@@ -762,9 +762,11 @@ export class Service {
     rows.forEach((row, i) => {
       const cleaned = cleanRow([row.partText, row.qtyRaw, row.priceRaw, row.shelf], { part: 0, qty: 1, price: 2, shelf: 3, date: null, condition: null }, row.row, now);
       const partId = row.partId && PART_BY_ID[row.partId] ? row.partId : cleaned.partId;
-      const outcome = row.partId && PART_BY_ID[row.partId] && cleaned.outcome === "rejected" ? "fixed" : cleaned.outcome;
-      if (!partId || outcome === "rejected" || outcome === "needs-look" || cleaned.qty === null) {
-        skipped.push({ row: row.row, reason: [...cleaned.reasons].join("; ") || "Needs a look before import" });
+      // A row goes in when the part is certain (picked by hand or matched with confidence) and the quantity is countable.
+      const picked = !!(row.partId && PART_BY_ID[row.partId]);
+      const partOk = picked || (cleaned.outcome !== "rejected" && (cleaned.outcome !== "needs-look" || cleaned.confidence >= 0.85));
+      if (!partId || !partOk || cleaned.qty === null) {
+        skipped.push({ row: row.row, reason: cleaned.qty === null ? "Quantity needs a count" : [...cleaned.reasons].join("; ") || "Pick the part before import" });
         return;
       }
       lines.push({

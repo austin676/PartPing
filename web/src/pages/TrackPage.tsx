@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { alongPolyline, fmtDuration, fmtInr, fmtTime, FIT_MINUTES, istHour, partLabel, PART_BY_ID, type RequestView, type XY } from "@partping/shared";
 import { api, ApiFailure } from "../lib/api.ts";
-import { useApp } from "../lib/store.ts";
+import { NO_HOLDERS, useApp } from "../lib/store.ts";
 import { useDocumentTitle, useResource, useSimNow, useSimNowRaf } from "../lib/hooks.ts";
 import { modeLabel, statusLabel } from "../lib/format.ts";
 import { Empty, ErrorState, Loading, SectionTitle, Stat } from "../components/ui.tsx";
@@ -29,7 +29,7 @@ function runnerAt(v: RequestView, now: number, factory: XY, holder: XY, toFactor
 
 export default function TrackPage() {
   const { id = "" } = useParams();
-  const holders = useApp((s) => s.meta?.holders ?? []);
+  const holders = useApp((s) => s.meta?.holders ?? NO_HOLDERS);
   const res = useResource(() => api.get<RequestView>(`/api/requests/${id}`), [id], (e) => (e.type === "request" && e.id === id) || (e.type === "outcome" && e.requestId === id));
   const v = res.data;
   useDocumentTitle(v ? `Tracking ${partLabel(v.part)}` : "Track");

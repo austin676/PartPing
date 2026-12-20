@@ -67,3 +67,6 @@ export function simNow(): number {
   if (!clock.playing || !clockReceivedAt) return clock.now;
   return clock.now + (performance.now() - clockReceivedAt) * clock.speed;
 }
+
+/** Stable empty list for selectors (a fresh [] each render would loop useSyncExternalStore). */
+export const NO_HOLDERS: import("@partping/shared").HolderSummary[] = [];
